@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <meta name="theme-color" content="#e8f6ff" />
+    <title>ps-csc-22-0113</title>
+    <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+    <!-- Optional: orbit-controls for easier desktop inspection -->
+    <script src="https://cdn.jsdelivr.net/npm/aframe-extras@6.1.1/dist/aframe-extras.controls.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #e8f6ff;
+        }
+
+        a-scene {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Info overlay for mobile */
+        #info-overlay {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #333;
+            display: none;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            max-width: 300px;
+        }
+
+        #info-overlay.show {
+            display: block;
+        }
+
+        /* Mobile controls hint */
+        @media (max-width: 768px) {
+            #info-overlay {
+                display: block;
+            }
+
+            a-scene {
+                touch-action: none;
+            }
+        }
+
+        /* Landscape orientation adjustment */
+        @media (orientation: landscape) and (max-height: 600px) {
+            #info-overlay {
+                top: 5px;
+                left: 5px;
+                right: 5px;
+                padding: 8px 12px;
+                font-size: 11px;
+            }
+        }
+
+        /* Print styles */
+        @media print {
+            body {
+                background: white;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="info-overlay">
+        <strong>Controls:</strong> Use mouse/touch to look around. WASD or arrow keys to move.
+    </div>
+    <a-scene background="color: #e8f6ff" renderer="antialias: true" vr-mode-ui="enabled: true"
+        shadow="type: pcfsoft; autoUpdate: true">
+
+        <!-- Camera and controls -->
+        <a-entity id="cameraRig" position="0 1.6 4">
+            <a-entity camera look-controls="enabled: true" wasd-controls position="0 0 0"></a-entity>
+            <!-- small cursor for clicking in desktop/VR -->
+            <a-entity cursor="fuse: false; rayOrigin: mouse" raycaster="objects: .clickable">
+            </a-entity>
+        </a-entity>
+
+        <!-- Lighting: hemisphere + directional (soft shadows) + subtle rim spot -->
+        <a-entity light="type: hemisphere; skyColor: #ffffff; groundColor: #cfdfe8; intensity: 0.9"></a-entity>
+        <a-entity light="type: directional; intensity: 0.8; castShadow: true" position="-1.5 4 2"
+            shadow="mapSizeWidth:2048; mapSizeHeight:2048; cameraLeft:-6; cameraRight:6; cameraTop:6; cameraBottom:-6"></a-entity>
+        <a-entity light="type: spot; intensity: 0.35; angle:30; penumbra:0.5" position="2 3.5 3"
+            target="#table"></a-entity>
+
+        <!-- Ground / Floor -->
+        <a-plane rotation="-90 0 0" width="20" height="20" color="#e6f2df" position="0 0 0"
+            material="shader: standard; roughness: 1" shadow="receive: true"></a-plane>
+
+        <!-- Simple sky -->
+        <a-sky color="#a8dcff"></a-sky>
+
+        <!-- Wall behind scene (decorative) -->
+        <a-plane position="0 1.5 -3.9" rotation="0 0 0" width="12" height="4" color="#f6f3ef"
+            material="shader: standard; roughness: 0.95" shadow="receive: true"></a-plane>
+        <!-- Small baseboard -->
+        <a-box position="0 0.04 -3.85" width="12" height="0.08" depth="0.2" color="#d6c9b3"
+            shadow="receive: true"></a-box>
+
+        <!-- Table group -->
+        <a-entity id="table" position="0 1 0">
+            <!-- Table top (slightly rounded with a very thin box) -->
+            <a-box depth="1.6" width="1.8" height="0.08" color="#8b5a2b" position="0 0.28 0"
+                shadow="cast: true"></a-box>
+            <!-- Tablecloth (plane just above the top) -->
+            <a-plane width="1.9" height="1.7" rotation="-90 0 0" position="0 0.32 0" color="#fff2cc"
+                material="shader: standard; roughness: 0.9" shadow="receive: true"></a-plane>
+
+            <!-- 4 Table legs -->
+            <a-cylinder radius="0.035" height="0.56" color="#5a331f" position="0.78 -0.005 0.78"
+                shadow="cast: true"></a-cylinder>
+            <a-cylinder radius="0.035" height="0.56" color="#5a331f" position="-0.78 -0.005 0.78"></a-cylinder>
+            <a-cylinder radius="0.035" height="0.56" color="#5a331f" position="0.78 -0.005 -0.78"></a-cylinder>
+            <a-cylinder radius="0.035" height="0.56" color="#5a331f" position="-0.78 -0.005 -0.78"></a-cylinder>
+
+            <!-- MiLo Tin (cylinder with label as a-text) -->
+            <a-cylinder id="milo" radius="0.12" height="0.22" position="-0.35 0.42 0.18" color="#a52a2a"
+                rotation="0 0 0" shadow="cast: true">
+                <!-- top lid as thin box -->
+                <a-box width="0.26" depth="0.26" height="0.02" position="0 0.12 0" color="#8b1a1a"></a-box>
+            </a-cylinder>
+            <a-text value="MiLo" align="center" position="-0.35 0.44 0.36" rotation="0 180 0" width="0.6"
+                color="#fff"></a-text>
+
+            <!-- Milk Tin -->
+            <a-cylinder id="milk" radius="0.11" height="0.24" position="0.20 0.43 -0.15" color="#ffffff"
+                material="metalness: 0.3; roughness: 0.7" shadow="cast: true">
+                <a-box width="0.22" depth="0.22" height="0.02" position="0 0.12 0" color="#e6e6e6"></a-box>
+            </a-cylinder>
+            <a-text value="MILK" align="center" position="0.2 0.44 -0.02" rotation="0 0 0" width="0.5"
+                color="#222"></a-text>
+
+            <!-- Two cups -->
+            <!-- Cup 1: outer and inner to show depth -->
+            <a-entity position="0.02 0.42 0.35">
+                <a-cylinder radius="0.055" height="0.09" position="0 0 0" color="#f4f1e6"
+                    shadow="cast: true"></a-cylinder>
+                <a-cylinder radius="0.04" height="0.06" position="0 0.02 0" color="#9e8c7a"
+                    shadow="cast: true"></a-cylinder>
+            </a-entity>
+
+            <!-- Cup 2 -->
+            <a-entity position="0.42 0.42 -0.28">
+                <a-cylinder radius="0.055" height="0.09" position="0 0 0" color="#e6f1ff"
+                    shadow="cast: true"></a-cylinder>
+                <a-cylinder radius="0.04" height="0.06" position="0 0.02 0" color="#9bb3d6"
+                    shadow="cast: true"></a-cylinder>
+            </a-entity>
+
+            <!-- Small decorative fruit bowl -->
+            <a-cone radius-bottom="0.18" radius-top="0.08" height="0.12" position="0.45 0.36 0.25" rotation="0 0 0"
+                color="#b55229" shadow="cast: true"></a-cone>
+            <a-sphere radius="0.05" position="0.45 0.44 0.25" color="#ffd54f" shadow="cast: true"></a-sphere>
+            <a-sphere radius="0.045" position="0.38 0.43 0.22" color="#f06292" shadow="cast: true"></a-sphere>
+
+        </a-entity>
+
+        <!-- Chairs (at least two) -->
+        <!-- Chair A (front-left) -->
+        <a-entity position="-0.9 0 0.9" rotation="0 25 0">
+            <!-- seat -->
+            <a-box width="0.45" height="0.06" depth="0.45" position="0 0.4 0" color="#6b3f2f"></a-box>
+            <!-- back -->
+            <a-box width="0.45" height="0.6" depth="0.08" position="0 0.85 -0.2" color="#784a32"></a-box>
+            <!-- legs -->
+            <a-cylinder radius="0.03" height="0.45" position="0.2 0.175 0.2" color="#5a331f"></a-cylinder>
+            <a-cylinder radius="0.03" height="0.45" position="-0.2 0.175 0.2" color="#5a331f"></a-cylinder>
+            <a-cylinder radius="0.03" height="0.45" position="0.2 0.175 -0.2" color="#5a331f"></a-cylinder>
+            <a-cylinder radius="0.03" height="0.45" position="-0.2 0.175 -0.2" color="#5a331f"></a-cylinder>
+        </a-entity>
+
+        <!-- Chair B (front-right) -->
+        <a-entity position="0.9 0 -0.9" rotation="0 -160 0">
+            <a-box width="0.45" height="0.06" depth="0.45" position="0 0.4 0" color="#6b3f2f"></a-box>
+            <a-box width="0.45" height="0.6" depth="0.08" position="0 0.85 -0.2" color="#784a32"></a-box>
+            <a-cylinder radius="0.03" height="0.45" position="0.2 0.175 0.2" color="#5a331f"></a-cylinder>
+            <a-cylinder radius="0.03" height="0.45" position="-0.2 0.175 0.2" color="#5a331f"></a-cylinder>
+            <a-cylinder radius="0.03" height="0.45" position="0.2 0.175 -0.2" color="#5a331f"></a-cylinder>
+            <a-cylinder radius="0.03" height="0.45" position="-0.2 0.175 -0.2" color="#5a331f"></a-cylinder>
+        </a-entity>
+
+        <!-- Extra decorative plant on the side -->
+        <a-entity position="-1.8 0 0.2">
+            <a-cylinder radius="0.15" height="0.25" color="#764c24" position="0 0.125 0"></a-cylinder>
+            <a-sphere radius="0.4" position="0 0.7 0" color="#2e8b57"></a-sphere>
+        </a-entity>
+
+        <!-- Small sign text floating -->
+        <a-text value="Nice Tea Time" align="center" position="0 1.9 -0.6" width="2" color="#3b3b3b"></a-text>
+
+        <!-- Helpful grid for orientation (invisible in final; toggle color to see) -->
+        <!-- <a-grid material="color: #ccc"></a-grid> -->
+
+        <!-- Instructions (only visible when user looks) -->
+        <a-entity position="0 1.2 2.7" rotation="0 0 0">
+            <!-- <a-text value="Use mouse to look around. WASD / arrow keys to move." align="center" width="4"
+                color="#111"></a-text> -->
+        </a-entity>
+
+    </a-scene>
+
+    <script>
+        // Responsive behavior for A-Frame scene
+        document.addEventListener('DOMContentLoaded', function () {
+            const scene = document.querySelector('a-scene');
+            const infoOverlay = document.getElementById('info-overlay');
+
+            // Detect if device is mobile
+            function isMobileDevice() {
+                return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            }
+
+            // Adjust camera for mobile devices
+            function adjustCameraForDevice() {
+                const cameraRig = document.getElementById('cameraRig');
+                const isLandscape = window.innerWidth > window.innerHeight;
+
+                if (isMobileDevice()) {
+                    // Mobile device - adjust initial position for better view
+                    if (isLandscape) {
+                        cameraRig.setAttribute('position', '0 1.6 3.5');
+                    } else {
+                        cameraRig.setAttribute('position', '0 1.6 4.5');
+                    }
+                }
+            }
+
+            // Handle window resize
+            window.addEventListener('resize', function () {
+                adjustCameraForDevice();
+            });
+
+            // Initial adjustment
+            adjustCameraForDevice();
+
+            // Hide info overlay after 5 seconds
+            setTimeout(function () {
+                if (infoOverlay) {
+                    infoOverlay.style.opacity = '0';
+                    infoOverlay.style.transition = 'opacity 0.5s ease-out';
+                }
+            }, 5000);
+
+            // Show overlay on touch for first time
+            let touchCount = 0;
+            document.addEventListener('touchstart', function () {
+                touchCount++;
+                if (touchCount === 1 && infoOverlay) {
+                    infoOverlay.classList.remove('show');
+                }
+            }, { once: true });
+        });
+
+        // Prevent default behaviors that interfere with VR/3D controls
+        document.addEventListener('gesturestart', function (e) {
+            e.preventDefault();
+        });
+
+        // Handle fullscreen for mobile
+        document.addEventListener('click', function (event) {
+            const scene = document.querySelector('a-scene');
+            if (scene && /Android|webOS|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+                if (document.fullscreenElement === null &&
+                    !event.target.closest('a-entity[camera]')) {
+                    scene.requestFullscreen?.().catch(err => {
+                        console.log('Fullscreen request failed:', err);
+                    });
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>
